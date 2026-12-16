@@ -1,0 +1,20 @@
+{
+  "id": "./",
+  "name": "Break-even Odds Calculator",
+  "short_name": "Odds Calc",
+  "description": "A compact two-bet break-even odds calculator.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#0b0e13",
+  "theme_color": "#0b0e13",
+  "icons": [
+    {
+      "src": "icons/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
+}

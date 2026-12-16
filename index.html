@@ -1,0 +1,385 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#0b0e13">
+<meta name="description" content="A compact two-bet break-even odds calculator.">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+<title>Break-even Calculator</title>
+
+<style>
+:root {
+  color-scheme: dark;
+  --bg: #0b0e13;
+  --surface: #131821;
+  --surface2: #0d121a;
+  --border: #252d3a;
+  --text: #f1f5f9;
+  --muted: #8792a5;
+  --accent: #8b7cff;
+  --green: #47d7a0;
+  --red: #ff7b87;
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0; padding: 20px 14px; background: var(--bg); color: var(--text);
+  font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+}
+.app { width: 100%; max-width: 620px; margin: 0 auto; }
+h1 { font-size: 19px; margin: 0 0 5px; font-weight: 650; }
+.subtitle { color: var(--muted); font-size: 12px; margin-bottom: 20px; }
+.total-card, .bet-card, .final-card {
+  background: var(--surface); border: 1px solid var(--border);
+  border-radius: 12px; padding: 14px;
+}
+.section-label {
+  color: var(--muted); font-size: 11px; font-weight: 650;
+  text-transform: uppercase; letter-spacing: .07em; margin-bottom: 9px;
+}
+.total-card { margin-bottom: 14px; }
+.total-input-wrap { display: flex; align-items: center; gap: 8px; }
+.currency { color: var(--muted); font-size: 15px; }
+input {
+  width: 100%; min-width: 0; background: var(--surface2);
+  border: 1px solid var(--border); border-radius: 8px; color: var(--text);
+  font: inherit; font-size: 15px; padding: 10px; outline: none;
+}
+input:focus { border-color: var(--accent); }
+.total-input-wrap input { font-size: 18px; font-weight: 650; }
+.bets { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 12px; }
+.bet-card { min-width: 0; }
+.bet-heading { display: flex; align-items: center; justify-content: space-between; gap: 6px; margin-bottom: 14px; }
+.bet-title { font-size: 13px; font-weight: 650; }
+.clear-button {
+  width: auto; margin: 0; padding: 4px 7px; color: var(--muted);
+  background: var(--surface2); border: 1px solid var(--border);
+  border-radius: 6px; font-size: 10px; font-weight: 500;
+}
+.field { margin-bottom: 11px; }
+.field label { display: block; color: var(--muted); font-size: 11px; margin-bottom: 5px; }
+.field input { font-size: 15px; font-weight: 600; }
+.stake-control { display: flex; align-items: stretch; gap: 5px; }
+.stake-control input { flex: 1; width: 0; text-align: center; }
+.step-button {
+  flex: 0 0 32px; width: 32px; padding: 0; margin: 0;
+  background: var(--surface2); color: var(--text);
+  border: 1px solid var(--border); border-radius: 8px;
+  font-size: 18px; font-weight: 500;
+}
+.step-button:active { background: var(--accent); }
+.bet-result {
+  margin-top: 14px; padding: 11px; border-radius: 9px;
+  background: var(--surface2); border: 1px solid var(--border);
+}
+.bet-result-label { font-size: 10px; color: var(--muted); margin-bottom: 8px; }
+.bet-result-value { font-size: 16px; font-weight: 700; font-variant-numeric: tabular-nums; }
+.bet-result-sub { color: var(--muted); font-size: 11px; margin-top: 5px; }
+button { cursor: pointer; }
+.main-button {
+  width: 100%; border: 0; border-radius: 9px; padding: 12px;
+  color: white; background: var(--accent); font: inherit;
+  font-size: 13px; font-weight: 650; margin-bottom: 14px;
+}
+.main-button:active { opacity: .85; }
+.final-card { padding: 14px; }
+.final-heading { font-size: 13px; font-weight: 650; margin-bottom: 12px; }
+.final-total {
+  display: flex; justify-content: space-between; align-items: center;
+  padding: 10px; background: var(--surface2); border: 1px solid var(--border);
+  border-radius: 8px; margin-bottom: 10px; font-size: 12px;
+}
+.final-total span:first-child { color: var(--muted); }
+.final-total strong { font-variant-numeric: tabular-nums; }
+.final-outcomes { display: grid; grid-template-columns: 1fr 1fr; gap: 9px; }
+.final-outcome {
+  background: var(--surface2); border: 1px solid var(--border);
+  border-radius: 9px; padding: 11px; min-width: 0;
+}
+.final-outcome-label { color: var(--muted); font-size: 10px; margin-bottom: 7px; }
+.final-outcome-value { font-size: 17px; font-weight: 750; font-variant-numeric: tabular-nums; }
+.final-note { font-size: 11px; line-height: 1.5; color: var(--muted); margin-top: 11px; }
+.positive { color: var(--green); }
+.negative { color: var(--red); }
+.neutral { color: var(--text); }
+@media (max-width: 420px) {
+  body { padding: 14px 10px; }
+  .bets { gap: 8px; }
+  .bet-card { padding: 11px; }
+  .field input { padding: 9px 6px; font-size: 14px; }
+  .step-button { flex-basis: 27px; width: 27px; }
+  .bet-result { padding: 9px; }
+  .bet-result-value { font-size: 14px; }
+  .final-outcome { padding: 9px; }
+  .final-outcome-value { font-size: 15px; }
+}
+@media (max-width: 340px) { .bets { grid-template-columns: 1fr; } }
+</style>
+</head>
+
+<body>
+<div class="app">
+  <h1>Break-even Calculator</h1>
+  <div class="subtitle">Compare two opposite bets and see your actual result.</div>
+
+  <div class="total-card">
+    <div class="section-label">Total stake</div>
+    <div class="total-input-wrap">
+      <span class="currency">₹</span>
+      <input id="totalStake" type="number" min="0" step="any" value="1000">
+    </div>
+  </div>
+
+  <div class="bets">
+    <div class="bet-card">
+      <div class="bet-heading">
+        <span class="bet-title">First bet</span>
+        <button class="clear-button" type="button" data-clear="1">Clear</button>
+      </div>
+      <div class="field">
+        <label for="odds1">Odd</label>
+        <input id="odds1" type="number" min="1.001" step="0.001" value="1.660" inputmode="decimal">
+      </div>
+      <div class="field">
+        <label for="stake1">Stake</label>
+        <div class="stake-control">
+          <button class="step-button" type="button" data-step="stake1" data-change="-10" aria-label="Decrease first stake by 10">−</button>
+          <input id="stake1" type="number" min="0" step="any" value="1000" inputmode="decimal">
+          <button class="step-button" type="button" data-step="stake1" data-change="10" aria-label="Increase first stake by 10">+</button>
+        </div>
+      </div>
+      <div class="bet-result">
+        <div class="bet-result-label">If bet 1 wins</div>
+        <div class="bet-result-value neutral" id="return1">—</div>
+        <div class="bet-result-sub" id="profit1">Enter an odd and stake</div>
+      </div>
+    </div>
+
+    <div class="bet-card">
+      <div class="bet-heading">
+        <span class="bet-title">Second bet</span>
+        <button class="clear-button" type="button" data-clear="2">Clear</button>
+      </div>
+      <div class="field">
+        <label for="odds2">Odd</label>
+        <input id="odds2" type="number" min="1.001" step="0.001" placeholder="Enter odd" inputmode="decimal">
+      </div>
+      <div class="field">
+        <label for="stake2">Stake</label>
+        <div class="stake-control">
+          <button class="step-button" type="button" data-step="stake2" data-change="-10" aria-label="Decrease second stake by 10">−</button>
+          <input id="stake2" type="number" min="0" step="any" placeholder="Enter stake" inputmode="decimal">
+          <button class="step-button" type="button" data-step="stake2" data-change="10" aria-label="Increase second stake by 10">+</button>
+        </div>
+      </div>
+      <div class="bet-result">
+        <div class="bet-result-label">If bet 2 wins</div>
+        <div class="bet-result-value neutral" id="return2">—</div>
+        <div class="bet-result-sub" id="profit2">Enter an odd and stake</div>
+      </div>
+    </div>
+  </div>
+
+  <button id="calculateButton" class="main-button" type="button">Calculate break-even setup</button>
+
+  <div class="final-card">
+    <div class="final-heading">Final result</div>
+    <div class="final-total">
+      <span>Total stake used</span>
+      <strong id="finalTotal">—</strong>
+    </div>
+    <div class="final-outcomes">
+      <div class="final-outcome">
+        <div class="final-outcome-label">If bet 1 wins</div>
+        <div class="final-outcome-value neutral" id="final1">—</div>
+      </div>
+      <div class="final-outcome">
+        <div class="final-outcome-label">If bet 2 wins</div>
+        <div class="final-outcome-value neutral" id="final2">—</div>
+      </div>
+    </div>
+    <div class="final-note" id="finalNote">Enter your odds and stakes to see the actual results.</div>
+  </div>
+</div>
+
+<script>
+const totalStakeInput = document.getElementById("totalStake");
+const odds1Input = document.getElementById("odds1");
+const odds2Input = document.getElementById("odds2");
+const stake1Input = document.getElementById("stake1");
+const stake2Input = document.getElementById("stake2");
+
+const money = value =>
+  (value < 0 ? "-₹" : "₹") +
+  Math.abs(value).toLocaleString("en-IN", {
+    minimumFractionDigits: 2,
+    maximumFractionDigits: 2
+  });
+
+function setColor(element, value) {
+  element.classList.remove("positive", "negative", "neutral");
+  if (value > 0.005) element.classList.add("positive");
+  else if (value < -0.005) element.classList.add("negative");
+  else element.classList.add("neutral");
+}
+
+function calculateBreakEvenSetup() {
+  const total = Number(totalStakeInput.value);
+  const odd1 = Number(odds1Input.value);
+
+  if (!total || total <= 0 || !odd1 || odd1 <= 1) {
+    document.getElementById("finalNote").textContent =
+      "Enter a valid total stake and first odd greater than 1.";
+    return;
+  }
+
+  // Arbitrage odd, displayed to a maximum of 3 decimal places.
+  const odd2 = Math.round((odd1 / (odd1 - 1)) * 1000) / 1000;
+
+  // Split total stake so the gross returns are equal.
+  const stake1 = total / odd1;
+  const stake2 = total - stake1;
+
+  odds2Input.value = odd2.toFixed(3);
+  stake1Input.value = stake1.toFixed(2);
+  stake2Input.value = stake2.toFixed(2);
+
+  calculateResults();
+}
+
+function calculateResults() {
+  const odd1 = Number(odds1Input.value);
+  const odd2 = Number(odds2Input.value);
+  const stake1 = Number(stake1Input.value);
+  const stake2 = Number(stake2Input.value);
+
+  const hasBet1 = odds1Input.value !== "" && stake1Input.value !== "" &&
+                  odd1 > 1 && stake1 >= 0;
+  const hasBet2 = odds2Input.value !== "" && stake2Input.value !== "" &&
+                  odd2 > 1 && stake2 >= 0;
+
+  const totalUsed = (hasBet1 ? stake1 : 0) + (hasBet2 ? stake2 : 0);
+
+  if (hasBet1) {
+    const return1 = stake1 * odd1;
+    const ownProfit1 = return1 - stake1;
+    document.getElementById("return1").textContent = money(return1) + " return";
+    const profit1 = document.getElementById("profit1");
+    profit1.textContent = (ownProfit1 >= 0 ? "+" : "") + money(ownProfit1) + " profit";
+    setColor(profit1, ownProfit1);
+  } else {
+    document.getElementById("return1").textContent = "—";
+    document.getElementById("profit1").textContent = "Enter an odd and stake";
+  }
+
+  if (hasBet2) {
+    const return2 = stake2 * odd2;
+    const ownProfit2 = return2 - stake2;
+    document.getElementById("return2").textContent = money(return2) + " return";
+    const profit2 = document.getElementById("profit2");
+    profit2.textContent = (ownProfit2 >= 0 ? "+" : "") + money(ownProfit2) + " profit";
+    setColor(profit2, ownProfit2);
+  } else {
+    document.getElementById("return2").textContent = "—";
+    document.getElementById("profit2").textContent = "Enter an odd and stake";
+  }
+
+  document.getElementById("finalTotal").textContent = money(totalUsed);
+
+  const final1 = document.getElementById("final1");
+  const final2 = document.getElementById("final2");
+  const note = document.getElementById("finalNote");
+
+  if (hasBet1 && hasBet2) {
+    // Net outcome = winning bet's gross return minus BOTH stakes.
+    const result1 = stake1 * odd1 - totalUsed;
+    const result2 = stake2 * odd2 - totalUsed;
+
+    final1.textContent = (result1 > 0.005 ? "+" : "") + money(result1);
+    final2.textContent = (result2 > 0.005 ? "+" : "") + money(result2);
+    setColor(final1, result1);
+    setColor(final2, result2);
+
+    if (result1 > 0.005 && result2 > 0.005) {
+      note.textContent = "Both outcomes produce a profit.";
+    } else if (result1 < -0.005 || result2 < -0.005) {
+      note.textContent = "At least one outcome produces a loss.";
+    } else {
+      note.textContent = "The results are approximately break-even.";
+    }
+  } else if (hasBet1) {
+    const result1 = stake1 * odd1 - stake1;
+    final1.textContent = (result1 > 0.005 ? "+" : "") + money(result1);
+    final2.textContent = "—";
+    setColor(final1, result1);
+    setColor(final2, 0);
+    note.textContent = "Showing bet 1 on its own. Add bet 2 to calculate both possible outcomes.";
+  } else if (hasBet2) {
+    const result2 = stake2 * odd2 - stake2;
+    final1.textContent = "—";
+    final2.textContent = (result2 > 0.005 ? "+" : "") + money(result2);
+    setColor(final1, 0);
+    setColor(final2, result2);
+    note.textContent = "Showing bet 2 on its own. Add bet 1 to calculate both possible outcomes.";
+  } else {
+    final1.textContent = "—";
+    final2.textContent = "—";
+    note.textContent = "Enter your odds and stakes to see the actual results.";
+  }
+}
+
+// Enforce a maximum of 3 decimal places when the user leaves an odds field.
+function limitOddsDecimals(input) {
+  input.addEventListener("blur", () => {
+    if (input.value === "") return;
+    const value = Number(input.value);
+    if (Number.isFinite(value)) {
+      input.value = value.toFixed(3).replace(/\.?0+$/, "");
+      calculateResults();
+    }
+  });
+}
+limitOddsDecimals(odds1Input);
+limitOddsDecimals(odds2Input);
+
+// Stake increment/decrement buttons.
+document.querySelectorAll("[data-step]").forEach(button => {
+  button.addEventListener("click", () => {
+    const input = document.getElementById(button.dataset.step);
+    const change = Number(button.dataset.change);
+    const current = input.value === "" ? 0 : Number(input.value);
+    input.value = Math.max(0, current + change).toFixed(2);
+    calculateResults();
+  });
+});
+
+// Clear each bet independently.
+document.querySelectorAll("[data-clear]").forEach(button => {
+  button.addEventListener("click", () => {
+    const bet = button.dataset.clear;
+    document.getElementById("odds" + bet).value = "";
+    document.getElementById("stake" + bet).value = "";
+    calculateResults();
+  });
+});
+
+document.getElementById("calculateButton").addEventListener("click", calculateBreakEvenSetup);
+
+[totalStakeInput, odds1Input, odds2Input, stake1Input, stake2Input].forEach(input => {
+  input.addEventListener("input", calculateResults);
+});
+
+calculateResults();
+
+// Register the service worker for offline use.
+if ("serviceWorker" in navigator) {
+  window.addEventListener("load", () => {
+    navigator.serviceWorker.register("./sw.js").catch(error => {
+      console.error("Service worker registration failed:", error);
+    });
+  });
+}
+</script>
+</body>
+</html>
